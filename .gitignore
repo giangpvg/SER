@@ -1,0 +1,20 @@
+# Virtual environments & Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyc
+.ipynb_checkpoints/
+
+# Raw audio datasets & extracted .npz features (too large for Git)
+train/
+test/
+data/features/
+
+# Intermediate training checkpoints (keep best_model.pth & scalers for inference/app)
+checkpoints/*.pth
+!checkpoints/best_model.pth
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
