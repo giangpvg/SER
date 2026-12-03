@@ -1,0 +1,13 @@
+{
+  "candidate": "originals_shrinkage=0.01",
+  "train_policy": "originals",
+  "n_train": 5820,
+  "seconds": 0.354727277001075,
+  "warnings": "",
+  "accuracy": 0.5456012913640033,
+  "precision_macro": 0.5610936776716564,
+  "recall_macro": 0.5456381922053468,
+  "macro_f1": 0.5500144618699584,
+  "uar": 0.5456381922053468,
+  "n_samples": 1239
+}

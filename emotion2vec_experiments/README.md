@@ -2,6 +2,8 @@
 
 Mục tiêu: cải thiện **accuracy** so với Logistic Regression mặc định mà không cần trích xuất lại audio. Các phương pháp dùng cùng encoder đóng băng, embedding 1.024 chiều và split gốc trong cache.
 
+**Vòng tiếp theo:** đã thử 32 cấu hình mới và 87 tổ hợp ensemble, dùng lại các head cũ. Ensemble 6 head được chọn bằng validation đạt **57,87% validation accuracy**, **56,80% test accuracy**, **56,91% Macro-F1**, **56,94% UAR**. So với vòng đầu, test chỉ tăng **0,24 điểm phần trăm**, tức đúng thêm 3 mẫu (699 → 702/1.236). Mức tăng nhỏ này chưa cho thấy cải thiện ổn định và vẫn thấp hơn Hybrid Full 57,61%. Xem [báo cáo vòng 2](results/refinement_20261203/report.md). Cả hai vòng chạy local trên cache xuất từ Colab; không phải các lần đánh giá trên test mới độc lập.
+
 Run local ngày 2026-12-03 đã hoàn tất 87 cấu hình/tổ hợp. Phương pháp được chọn bằng validation là **soft voting Logistic Regression + Extra Trees**: validation accuracy **57,55%**, test accuracy **56,55%**, Macro-F1 **56,63%**, UAR **56,54%**. Accuracy tăng **4,77 điểm phần trăm** so với baseline đã lưu, nhưng chưa vượt Hybrid Full **57,61%**. Xem [báo cáo và kết quả từng cách](results/comparison_20261203/report.md). Môi trường thực nghiệm và baseline có phiên bản scikit-learn khác nhau; báo cáo ghi rõ phiên bản.
 
 | Thư mục | Giả thuyết kiểm tra | Số cấu hình |

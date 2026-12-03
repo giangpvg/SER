@@ -1,0 +1,13 @@
+{
+  "candidate": "originals_standard_weight=None_C=1.0",
+  "train_policy": "originals",
+  "n_train": 5820,
+  "seconds": 7.21715415700055,
+  "warnings": "",
+  "accuracy": 0.5552865213882163,
+  "precision_macro": 0.5651746305521967,
+  "recall_macro": 0.5556938607721047,
+  "macro_f1": 0.5581445287705461,
+  "uar": 0.5556938607721047,
+  "n_samples": 1239
+}
