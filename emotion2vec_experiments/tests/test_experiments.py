@@ -14,6 +14,7 @@ from emotion2vec_baseline.data import embedding_path, metadata_digest
 from emotion2vec_experiments import run as runner
 from emotion2vec_experiments.common import Candidate, EmbeddingCache, training_mask
 from emotion2vec_experiments.mlp.model import ValidationMLP
+from emotion2vec_experiments.soft_voting.model import PrefitSoftVoting
 
 
 @pytest.fixture
@@ -104,3 +105,54 @@ def test_test_is_loaded_only_after_validation_selection_is_locked(cache, tmp_pat
     assert bool(table.iloc[0]["recommended_by_validation"])
     with pytest.raises(FileExistsError):
         runner.run(cache, output, methods=("logistic_tuned",))
+
+
+def test_weighted_voting_and_legacy_checkpoint_behavior():
+    features = np.eye(4)
+    labels = np.arange(4)
+    angry = DummyClassifier(strategy="constant", constant=0).fit(features, labels)
+    happy = DummyClassifier(strategy="constant", constant=1).fit(features, labels)
+    weighted = PrefitSoftVoting([angry, happy], ["angry", "happy"], [0.25, 0.75])
+    np.testing.assert_allclose(weighted.predict_proba(features)[0], [0.25, 0.75, 0, 0])
+    assert (weighted.predict(features) == 1).all()
+    del weighted.weights  # Old checkpoints have no weights attribute.
+    np.testing.assert_allclose(weighted.predict_proba(features)[0], [0.5, 0.5, 0, 0])
+    with pytest.raises(ValueError, match="Voting weights"):
+        PrefitSoftVoting([angry, happy], ["angry", "happy"], [-1, 2])
+
+
+@pytest.mark.parametrize("mismatch", [
+    "encoder_config", "sklearn", "train_embedding_sha256", "val_embedding_sha256",
+])
+def test_previous_run_identity_is_checked_before_loading_checkpoints(tmp_path, mismatch):
+    previous = {
+        "encoder_config": {"metadata_digest": "old"}, "sklearn": "same-version",
+        "train_embedding_sha256": "train", "val_embedding_sha256": "val",
+    }
+    current = dict(previous)
+    current[mismatch] = "changed"
+    (tmp_path / "run_config.json").write_text(json.dumps(previous))
+    with pytest.raises(ValueError, match=mismatch):
+        runner.load_previous(tmp_path, current, None, tmp_path / "new", ())
+
+
+def test_reuse_keeps_old_models_and_fits_only_new_method(cache, tmp_path, monkeypatch):
+    calls = []
+
+    def module(name):
+        def candidates():
+            calls.append(name)
+            yield Candidate("constant", DummyClassifier(strategy="constant", constant=0))
+        return SimpleNamespace(candidates=candidates)
+
+    monkeypatch.setattr(runner.importlib, "import_module", module)
+    base = tmp_path / "base"
+    runner.run(cache, base, methods=("logistic_tuned",))
+    calls.clear()
+    continued = tmp_path / "continued"
+    table = runner.run(cache, continued, methods=("lda_shrinkage",),
+                       base_run=base, weighted_voting=True)
+    assert calls == ["emotion2vec_experiments.lda_shrinkage.model"]
+    assert set(table["method"]) == {"logistic_tuned", "lda_shrinkage", "soft_voting"}
+    config = json.loads((continued / "run_config.json").read_text())
+    assert config["reused_methods"] == ["logistic_tuned"]

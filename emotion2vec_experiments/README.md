@@ -11,7 +11,10 @@ Run local ngày 2026-12-03 đã hoàn tất 87 cấu hình/tổ hợp. Phương 
 | `svm_rbf/` | Ranh giới phi tuyến tốt hơn ranh giới tuyến tính | 12 |
 | `extra_trees/` | Tổ hợp nhiều cây khai thác tương tác giữa các chiều | 8 |
 | `mlp/` | Head neural network học thêm biểu diễn phi tuyến | 8 |
-| `soft_voting/` | Trung bình xác suất của các head bổ sung cho nhau | Tối đa 11 tổ hợp |
+| `lda_shrinkage/` | Regularization ma trận hiệp phương sai của embedding | 12 |
+| `pca_svm/` | Giảm nhiễu và decorrelate bằng PCA whitening trước SVM | 12 |
+| `hist_boosting/` | Boosting trên các chiều được chọn bằng ANOVA của train | 8 |
+| `soft_voting/` | Trung bình xác suất của các head bổ sung cho nhau | 11 ở vòng 1; tối đa 87 khi dùng đủ 6 head xác suất và tỷ trọng |
 
 Mỗi phương pháp cơ sở thử cả toàn bộ train và chỉ các file gốc của train. Lọc augmentation không đổi source group hoặc nhãn của val/test. `C`, gamma, số láng giềng, kiến trúc MLP và cách kết hợp đều được chọn bằng **validation accuracy**, hòa thì dùng Macro-F1. Không có bảo đảm phương pháp mới sẽ tăng accuracy.
 
@@ -38,6 +41,23 @@ python -u -m emotion2vec_experiments.run --methods svm_rbf \
 ```
 
 `--methods` cũng nhận nhiều tên. Runner chỉ tạo soft voting khi có ít nhất hai phương pháp hỗ trợ xác suất. SVM không bật probability để tránh CV nội bộ tự chia các biến thể cùng source; SVM vẫn có đầy đủ dự đoán nhãn và metrics. MLP dừng sớm trên **val có sẵn**, không tự chia ngẫu nhiên các dòng train.
+
+## Chạy vòng tiếp theo và dùng lại checkpoint
+
+```bash
+python -u -m emotion2vec_experiments.run \
+  --cache emotion2vec_artifacts.zip \
+  --methods lda_shrinkage pca_svm hist_boosting \
+  --base-run emotion2vec_experiments/artifacts/comparison_20261203 \
+  --weighted-voting \
+  --output-dir emotion2vec_experiments/artifacts/refinement_20261203
+```
+
+Vòng này fit 32 cấu hình mới, dùng lại 5 head đã chọn của run trước, rồi xét 87 tổ hợp trung bình xác suất. Tỷ trọng 25/75 và 75/25 được thử cho từng cặp, ngoài trung bình đều. Các phép biến đổi PCA, ANOVA và scaler đều chỉ fit trên train. Boosting tắt early stopping nội bộ để không tự chia ngẫu nhiên các dòng cùng nguồn.
+
+`--base-run` chỉ nhận checkpoint tin cậy do bạn tạo. Runner kiểm tra cấu hình encoder, hash embedding train/val và phiên bản scikit-learn trước khi tải lại. Sau khi tải, nó kiểm tra lại điểm validation. Các mô hình được tái sử dụng không fit lại; `run_config.json` phân biệt `methods` mới và `reused_methods`. File tìm kiếm validation của các mô hình cũ được sao chép kèm nguồn run, không tính là cấu hình vừa huấn luyện.
+
+Phần **Vòng 2** ở cuối notebook có cell chạy tương ứng. Vì điểm test cũ đã được xem trước khi thiết kế vòng này, đây là thí nghiệm tiếp tục mang tính thăm dò. Việc khóa tham số trước lượt đánh giá test mới không biến test cũ thành một tập kiểm chứng độc lập.
 
 Mặc định kết quả nằm tại `emotion2vec_experiments/artifacts/run_<timestamp>/`. Mỗi lần chạy cần thư mục output mới, không ghi đè checkpoint cũ. Runner in tiến độ cho từng cấu hình và lưu `validation_search.csv` sau mỗi cấu hình. Sweep chạy CPU, giới hạn BLAS 2 luồng và cây/k-NN 2 jobs; không cần GPU hay tải lại encoder.
 

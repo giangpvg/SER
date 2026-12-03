@@ -6,6 +6,7 @@ import importlib
 import itertools
 import json
 import platform
+import shutil
 import time
 import warnings
 from datetime import datetime, timezone
@@ -24,7 +25,10 @@ from emotion2vec_experiments.common import (
 )
 from emotion2vec_experiments.soft_voting.model import PrefitSoftVoting
 
-METHODS = ("logistic_tuned", "knn_cosine", "svm_rbf", "extra_trees", "mlp")
+METHODS = (
+    "logistic_tuned", "knn_cosine", "svm_rbf", "extra_trees", "mlp",
+    "lda_shrinkage", "pca_svm", "hist_boosting",
+)
 
 
 def tune_method(method, train, validation, output_dir):
@@ -69,7 +73,16 @@ def tune_method(method, train, validation, output_dir):
     return best
 
 
-def tune_ensemble(bundles, validation, output_dir):
+def voting_combinations(eligible, weighted):
+    for count in range(2, len(eligible) + 1):
+        for components in itertools.combinations(eligible, count):
+            yield components, None
+            if weighted and count == 2:
+                yield components, [0.25, 0.75]
+                yield components, [0.75, 0.25]
+
+
+def tune_ensemble(bundles, validation, output_dir, weighted=False):
     val_x, val_y, val_frame = validation
     eligible = [bundle for bundle in bundles
                 if hasattr(bundle["classifier"], "predict_proba")]
@@ -79,21 +92,25 @@ def tune_ensemble(bundles, validation, output_dir):
     directory.mkdir(parents=True, exist_ok=True)
     probabilities = {b["method"]: b["classifier"].predict_proba(val_x) for b in eligible}
     best, best_key, history = None, (-1.0, -1.0), []
-    for count in range(2, len(eligible) + 1):
-        for components in itertools.combinations(eligible, count):
-            names = [bundle["method"] for bundle in components]
-            predictions = np.mean([probabilities[name] for name in names], axis=0).argmax(axis=1)
-            metrics = compute_metrics(val_y, predictions)
-            record = {"candidate": "+".join(names), **metrics}
-            history.append(record)
-            if selection_key(metrics) > best_key:
-                best_key = selection_key(metrics)
-                best = {
-                    "method": "soft_voting", "selection": record,
-                    "classifier": PrefitSoftVoting(
-                        [bundle["classifier"] for bundle in components], names,
-                    ),
-                }
+    for components, weights in voting_combinations(eligible, weighted):
+        names = [bundle["method"] for bundle in components]
+        predictions = np.average(
+            [probabilities[name] for name in names], axis=0, weights=weights,
+        ).argmax(axis=1)
+        metrics = compute_metrics(val_y, predictions)
+        name = "+".join(names)
+        if weights is not None:
+            name += f";weights={weights}"
+        record = {"candidate": name, "weights": weights, **metrics}
+        history.append(record)
+        if selection_key(metrics) > best_key:
+            best_key = selection_key(metrics)
+            best = {
+                "method": "soft_voting", "selection": record,
+                "classifier": PrefitSoftVoting(
+                    [bundle["classifier"] for bundle in components], names, weights,
+                ),
+            }
     pd.DataFrame(history).to_csv(directory / "validation_search.csv", index=False)
     joblib.dump(best, directory / "model.joblib", compress=3)
     write_json(directory / "selection.json", best["selection"])
@@ -111,7 +128,38 @@ def source_digest():
     return digest.hexdigest()
 
 
-def run(cache_path, output_dir, methods=METHODS):
+def load_previous(base_run, current_config, validation, output_dir, new_methods):
+    """Reuse trusted local checkpoints only after verifying data and library identity."""
+    base_run = Path(base_run)
+    previous = json.loads((base_run / "run_config.json").read_text())
+    for key in ("encoder_config", "sklearn", "train_embedding_sha256", "val_embedding_sha256"):
+        if previous[key] != current_config[key]:
+            raise ValueError(f"Previous run differs in {key}; do not reuse its models.")
+    locked = json.loads((base_run / "selection_locked.json").read_text())
+    bundles = []
+    for method in locked["methods"]:
+        if method == "soft_voting" or method in new_methods:
+            continue
+        if method not in METHODS:
+            raise ValueError(f"Unknown previous method: {method}")
+        bundle = joblib.load(base_run / method / "model.joblib")
+        metrics = compute_metrics(validation[1], bundle["classifier"].predict(validation[0]))
+        if selection_key(metrics) != selection_key(bundle["selection"]):
+            raise ValueError(f"Previous validation predictions changed for {method}.")
+        bundle["reused_from"] = str(base_run.resolve())
+        directory = output_dir / method
+        directory.mkdir(parents=True, exist_ok=True)
+        write_json(directory / "selection.json", bundle["selection"])
+        for name in ("validation_search.csv", "epoch_history.csv"):
+            source = base_run / method / name
+            if source.is_file():
+                shutil.copy2(source, directory / name)
+        write_evaluation(directory / "val", validation[2], bundle["classifier"].predict(validation[0]))
+        bundles.append(bundle)
+    return bundles
+
+
+def run(cache_path, output_dir, methods=METHODS, base_run=None, weighted_voting=False):
     output_dir = Path(output_dir)
     if output_dir.exists() and any(output_dir.iterdir()):
         raise FileExistsError(f"Use a new output directory; refusing to overwrite {output_dir}")
@@ -122,7 +170,7 @@ def run(cache_path, output_dir, methods=METHODS):
         for split in (train, validation):
             if set(split[1]) != set(LABELS):
                 raise ValueError("Train and validation must contain all four labels.")
-        write_json(output_dir / "run_config.json", {
+        run_config = {
             "cache_path": str(Path(cache_path).resolve()), "encoder_config": cache.config,
             "selection_metric": "validation accuracy, then validation Macro-F1",
             "methods": list(methods), "seed": 42, "threads": 2,
@@ -131,9 +179,17 @@ def run(cache_path, output_dir, methods=METHODS):
             "started_utc": datetime.now(timezone.utc).isoformat(),
             "train_embedding_sha256": hashlib.sha256(train[0].tobytes()).hexdigest(),
             "val_embedding_sha256": hashlib.sha256(validation[0].tobytes()).hexdigest(),
-        })
-        bundles = [tune_method(method, train, validation, output_dir) for method in methods]
-        ensemble = tune_ensemble(bundles, validation, output_dir)
+            "base_run": str(Path(base_run).resolve()) if base_run is not None else None,
+            "weighted_voting": weighted_voting,
+            "evaluation_context": "Exploratory continuation; historical test results have been seen.",
+        }
+        bundles = []
+        if base_run is not None:
+            bundles = load_previous(base_run, run_config, validation, output_dir, methods)
+        run_config["reused_methods"] = [bundle["method"] for bundle in bundles]
+        write_json(output_dir / "run_config.json", run_config)
+        bundles.extend(tune_method(method, train, validation, output_dir) for method in methods)
+        ensemble = tune_ensemble(bundles, validation, output_dir, weighted_voting)
         if ensemble is not None:
             bundles.append(ensemble)
         # Freeze all settings and the final recommendation BEFORE loading test vectors.
@@ -176,8 +232,13 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=Path(__file__).parent / "artifacts" /
                         datetime.now().strftime("run_%Y%m%d_%H%M%S"))
     parser.add_argument("--methods", nargs="+", choices=METHODS, default=list(METHODS))
+    parser.add_argument("--base-run", type=Path,
+                        help="Reuse trusted checkpoints on exactly the same cache/library")
+    parser.add_argument("--weighted-voting", action="store_true",
+                        help="Also test 25/75 and 75/25 probability blends on validation")
     args = parser.parse_args()
-    run(args.cache, args.output_dir, tuple(dict.fromkeys(args.methods)))
+    run(args.cache, args.output_dir, tuple(dict.fromkeys(args.methods)),
+        args.base_run, args.weighted_voting)
 
 
 if __name__ == "__main__":

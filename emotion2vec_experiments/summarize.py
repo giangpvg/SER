@@ -92,6 +92,14 @@ def summarize(run_dir, output_dir, baseline_zip=None):
                       f"Chênh lệch của phương pháp khuyến nghị: {delta:+.2f} điểm phần trăm. "
                       "Baseline gốc chạy scikit-learn 1.6.1; run này ghi phiên bản ở trên. "
                       "Cấu hình encoder và metadata digest đã được đối chiếu bằng nhau."])
+    if config.get("base_run"):
+        previous_table = pd.read_csv(Path(config["base_run"]) / "comparison.csv")
+        previous = previous_table.loc[previous_table["recommended_by_validation"]].iloc[0]
+        delta = 100 * (row["test_accuracy"] - previous["test_accuracy"])
+        lines.extend(["", f"Run trước đã chọn {previous['method']}, test accuracy "
+                      f"{100 * previous['test_accuracy']:.2f}%. Run tiếp theo chênh "
+                      f"{delta:+.2f} điểm phần trăm so với run trước. "
+                      "Đây là tiếp tục thăm dò trên cùng tập test đã từng được xem."])
     lines.extend([
         "", "## Cấu hình được chọn", "",
         *[f"- {method}: `{record['candidate']}`"
