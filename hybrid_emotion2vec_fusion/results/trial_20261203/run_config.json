@@ -1,0 +1,50 @@
+{
+  "python": "3.14.6",
+  "versions": {
+    "torch": "2.13.0",
+    "librosa": "1.0.0",
+    "praat-parselmouth": "0.4.7",
+    "numpy": "2.5.1",
+    "scikit-learn": "1.9.0"
+  },
+  "encoder_config": {
+    "format_version": 1,
+    "model_id": "emotion2vec/emotion2vec_plus_large",
+    "hub": "hf",
+    "sample_rate": 16000,
+    "max_duration": 6.0,
+    "metadata_digest": "512ba3752f2f3f1326295c52170426f5c0afd7189b39fffb28d062f02b89f8e3"
+  },
+  "source_sha256": "5c2499f8cfc4f6503a22e83b5bb3dce5ad263f7e1c9b549f4ed4460c274d86f5",
+  "hybrid_checkpoint_sha256": "88243b2737232e07b73cb08f700d346f884dcdb985c95da60e7125fbc1c17133",
+  "emotion_checkpoint_sha256": "1b46904f3b8e140b5cca3938fcd8ea25b575bf5f5b3aac04c1dca6c0309cbb34",
+  "scaler_sha256": {
+    "mel_scaler.pkl": "6c763844ffbf165d1134069634bb777e61ece3105ad1104682a24d294895a221",
+    "temporal_scaler.pkl": "43b469af0f491c474cc4677304d8c169baa2ff9b4e9177abbc6c978ce3c320a6",
+    "global_scaler.pkl": "87f3d8d7b85004d077bcf26b3535fea1b92ba3d92c495dda5fcb0fee091660f0"
+  },
+  "checkpoint_validation_metrics": {
+    "loss": 0.9645393686105976,
+    "acc": 0.6077481840193705,
+    "macro_f1": 0.6138409845080394,
+    "uar": 0.6133320118742012
+  },
+  "alpha_grid": [
+    0.0,
+    0.1,
+    0.2,
+    0.3,
+    0.4,
+    0.5,
+    0.6,
+    0.7,
+    0.8,
+    0.9,
+    1.0
+  ],
+  "tie_break": "validation accuracy, Macro-F1, then larger Hybrid weight",
+  "batch_size": 16,
+  "workers": 2,
+  "audio_root": "/tmp/ser_fusion_audio",
+  "context": "Exploratory fusion on previously inspected test; no retraining."
+}

@@ -1,0 +1,11 @@
+{
+  "alpha_hybrid": 0.5,
+  "accuracy": 0.6376109765940274,
+  "precision_macro": 0.6494889540763358,
+  "recall_macro": 0.6432440074469384,
+  "macro_f1": 0.6455771298193089,
+  "uar": 0.6432440074469384,
+  "n_samples": 1239,
+  "selected_before_test": true,
+  "val_sample_digest": "4907054b549d91a6cb5150e59851fa7c0b7ab295d9539948bd02263ad2bd9b60"
+}
