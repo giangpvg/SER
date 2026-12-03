@@ -181,6 +181,42 @@ def test_zip_and_folder_audio_are_identical(tmp_path):
             source.locate("train/missing.wav")
 
 
+def test_audio_in_data_subdirectory_and_explicit_audio_root(tmp_path):
+    relative_path = "train/Female/mien_bac/Angry/aug_sample.wav"
+    local = tmp_path / "data" / relative_path
+    local.parent.mkdir(parents=True)
+    local.write_bytes(wav_bytes(stereo=True))
+    with AudioSource(tmp_path) as default, AudioSource(tmp_path / "data") as explicit:
+        assert default.locate(relative_path) == local
+        assert explicit.locate(relative_path) == local
+        np.testing.assert_array_equal(
+            default.read(relative_path), explicit.read(relative_path)
+        )
+        with pytest.raises(FileNotFoundError, match="Checked WAV paths") as error:
+            default.locate("train/missing.wav")
+        assert str((tmp_path / "data/train/missing.wav").resolve()) in str(error.value)
+
+    # Both extracted layouts take precedence over ZIPs; root/train wins ties.
+    with ZipFile(tmp_path / "data/train.zip", "w") as archive:
+        archive.writestr(relative_path, wav_bytes())
+    with AudioSource(tmp_path) as source:
+        assert source.locate(relative_path) == local
+        direct = tmp_path / relative_path
+        direct.parent.mkdir(parents=True)
+        direct.write_bytes(wav_bytes())
+        assert source.locate(relative_path) == direct
+
+
+@pytest.mark.parametrize("present", [None, "config.json", "metadata.csv"])
+def test_uninitialized_cache_explains_extraction_prerequisite(tmp_path, present):
+    if present:
+        (tmp_path / present).write_text("")
+    with pytest.raises(
+        FileNotFoundError, match="Run python -m emotion2vec_baseline.extract"
+    ):
+        load_cache(tmp_path)
+
+
 def test_resampling_and_duration_limit():
     waveform = prepare_audio(io.BytesIO(wav_bytes(sample_rate=8000)), max_duration=0.5)
     assert waveform.shape == (8000,)

@@ -28,16 +28,42 @@ Dùng nguyên split của `data/metadata.csv`; không tự chia lại. Các cộ
 
 `filepath` phải tương đối với `--audio-root` (mặc định là gốc dự án). Hỗ trợ cả:
 
-- Các WAV trong `train/` và `test/`.
+- Các WAV trong `train/` và `test/`, hoặc `data/train/` và `data/test/`.
 - `data/train.zip` và `data/test.zip`, chứa đường dẫn như `train/Female/.../sample.wav` và `test/Male/.../sample.wav`.
 
-Code đọc trực tiếp ZIP, không cần giải nén và không tự sửa metadata. Nếu có cả WAV và ZIP thì ưu tiên WAV. Nếu dữ liệu ở nơi khác, truyền `--audio-root <audio_root>`; ZIP cũng có thể nằm ngay trong `<audio_root>`.
+Code đọc trực tiếp ZIP, không cần giải nén và không tự sửa metadata. Nếu có cả WAV và ZIP thì ưu tiên WAV; nếu cả `train/` và `data/train/` có cùng file thì ưu tiên `train/` (tương tự với `test/`). Nếu dữ liệu ở nơi khác, truyền `--audio-root <audio_root>`; ZIP cũng có thể nằm ngay trong `<audio_root>`.
 
 ```bash
 python -m emotion2vec_baseline.extract --check-only
 ```
 
 Lệnh này kiểm tra metadata, trùng khóa, nhãn, nguồn bị trùng qua các tập và sự tồn tại của từng WAV. Nó chưa tải encoder và chưa kiểm tra nội dung âm thanh. Chia theo `source_id` không bảo đảm độc lập người nói khi không có `speaker_id`.
+
+### Đường dẫn trên Colab và lỗi thiếu `config.json`
+
+Ví dụ audio ở `/content/SER/data/train/Female/...`, trong khi metadata ghi `train/Female/...`, thì `--audio-root` là **`/content/SER/data`**, thư mục cha của `train/` và `test/`. Bản code hiện tại cũng tự tìm bố cục này khi dùng audio root mặc định `/content/SER`.
+
+Chạy từ `/content/SER`. Trong một cell Colab, dùng `subprocess.run(..., check=True)` để dừng ngay nếu bước trước thất bại:
+
+```python
+%cd /content/SER
+import subprocess
+import sys
+
+audio_root = "/content/SER/data"
+subprocess.run([
+    sys.executable, "-m", "emotion2vec_baseline.extract",
+    "--audio-root", audio_root, "--check-only",
+], check=True)
+subprocess.run([
+    sys.executable, "-m", "emotion2vec_baseline.extract",
+    "--audio-root", audio_root, "--device", "cpu",
+], check=True)  # Dùng cuda:0 nếu runtime có GPU tương thích.
+subprocess.run([sys.executable, "-m", "emotion2vec_baseline.train"], check=True)
+subprocess.run([sys.executable, "-m", "emotion2vec_baseline.evaluate"], check=True)
+```
+
+Nếu `extract` báo thiếu WAV, hãy kiểm tra đường dẫn được in ra và tải/mount đủ dữ liệu mà metadata tham chiếu, bao gồm file augmentation `aug_*.wav`. Repository chỉ có metadata, không chứa audio. Không xóa dòng metadata hay tạo `config.json` thủ công để vượt lỗi: cần trích xuất thành công trước khi train/evaluate. `--check-only` không tạo cache. Lỗi thiếu `artifacts/embeddings/config.json` sau lỗi WAV là hệ quả của bước trích xuất chưa khởi tạo cache.
 
 ## 2. Trích xuất embedding
 

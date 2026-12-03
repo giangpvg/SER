@@ -51,7 +51,12 @@ def main():
     parser.add_argument(
         "--metadata", type=Path, default=PROJECT_ROOT / "data/metadata.csv"
     )
-    parser.add_argument("--audio-root", type=Path, default=PROJECT_ROOT)
+    parser.add_argument(
+        "--audio-root",
+        type=Path,
+        default=PROJECT_ROOT,
+        help="Directory containing train/ and test/ or their ZIPs; also searches data/",
+    )
     parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE)
     parser.add_argument("--model-id", default=DEFAULT_MODEL)
     parser.add_argument("--hub", choices=("hf", "ms"), default="hf")

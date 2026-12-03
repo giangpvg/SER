@@ -58,7 +58,7 @@ def metadata_digest(frame: pd.DataFrame) -> str:
 
 
 class AudioSource:
-    """Read relative WAV paths from folders or train.zip/test.zip without extraction."""
+    """Read WAV folders or split ZIPs under root or root/data without extraction."""
 
     def __init__(self, root: Path):
         self.root = root
@@ -75,13 +75,18 @@ class AudioSource:
         path = PurePosixPath(relative_path.replace("\\", "/"))
         if path.is_absolute() or ".." in path.parts or ":" in relative_path:
             raise ValueError("Audio filepath must be relative to --audio-root.")
-        local = self.root.joinpath(*path.parts)
-        if local.is_file():
-            return local
-        for archive_path in (
+        local_paths = (
+            self.root.joinpath(*path.parts),
+            self.root.joinpath("data", *path.parts),
+        )
+        for local in local_paths:
+            if local.is_file():
+                return local
+        archive_paths = (
             self.root / "data" / f"{path.parts[0]}.zip",
             self.root / f"{path.parts[0]}.zip",
-        ):
+        )
+        for archive_path in archive_paths:
             if not archive_path.is_file():
                 continue
             if archive_path not in self.archives:
@@ -95,7 +100,14 @@ class AudioSource:
                 continue
             return archive, path.as_posix()
         raise FileNotFoundError(
-            f"Audio not found: {relative_path}; check --audio-root."
+            f"Audio not found: {relative_path}\n"
+            f"Audio root: {self.root.resolve()}\n"
+            f"Checked WAV paths: {', '.join(str(p.resolve()) for p in local_paths)}\n"
+            f"Checked ZIPs for member '{path.as_posix()}': "
+            f"{', '.join(str(p.resolve()) for p in archive_paths)}\n"
+            "Set --audio-root to the directory containing train/ and test/ "
+            "(or their ZIPs). Ensure all metadata audio, including augmented "
+            "WAVs, has been uploaded or mounted."
         )
 
     def read(
@@ -147,6 +159,19 @@ def read_vector(path: Path, sample_id: str) -> np.ndarray:
 
 
 def load_cache(cache_dir: Path):
+    missing = [
+        name
+        for name in ("config.json", "metadata.csv")
+        if not (cache_dir / name).is_file()
+    ]
+    if missing:
+        raise FileNotFoundError(
+            f"Embedding cache is not initialized at {cache_dir}: "
+            f"missing {', '.join(missing)}. "
+            "Run python -m emotion2vec_baseline.extract successfully with the "
+            "correct --audio-root and this --cache-dir before train/evaluate. "
+            "--check-only does not create a cache."
+        )
     config = json.loads((cache_dir / "config.json").read_text())
     frame = read_metadata(cache_dir / "metadata.csv")
     if metadata_digest(frame) != config["metadata_digest"]:
