@@ -1,0 +1,9 @@
+{
+  "training_source_matches_launch_snapshot": true,
+  "source_snapshot_note": "compare.py, summarize.py and tests were added after launch. One trailing space was removed from run.py before commit. Reconstructing these changes matches run_config source_sha256 exactly; no functional training/extraction change.",
+  "eight_predeclared_validation_candidates": true,
+  "selected_candidate_matches_validation_ranking": true,
+  "feature_prediction_sample_alignment": true,
+  "reported_accuracies_match_saved_predictions": true,
+  "regression_tests_passed": 22
+}

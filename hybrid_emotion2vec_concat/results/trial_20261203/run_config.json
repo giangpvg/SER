@@ -1,0 +1,104 @@
+{
+  "python": "3.14.6",
+  "source_sha256": "5f3090182bf994c2de78771c7e55fb11c68b31167f0d6da18d2a24494ffb35c7",
+  "versions": {
+    "torch": "2.13.0",
+    "numpy": "2.5.1",
+    "scikit-learn": "1.9.0",
+    "librosa": "1.0.0",
+    "praat-parselmouth": "0.4.7"
+  },
+  "encoder_config": {
+    "format_version": 1,
+    "model_id": "emotion2vec/emotion2vec_plus_large",
+    "hub": "hf",
+    "sample_rate": 16000,
+    "max_duration": 6.0,
+    "metadata_digest": "512ba3752f2f3f1326295c52170426f5c0afd7189b39fffb28d062f02b89f8e3"
+  },
+  "candidates": [
+    {
+      "train_policy": "originals",
+      "projection_dim": 64,
+      "weight_decay": 0.001,
+      "dropout": 0.3,
+      "learning_rate": 0.001,
+      "label_smoothing": 0.05,
+      "seed": 42
+    },
+    {
+      "train_policy": "originals",
+      "projection_dim": 64,
+      "weight_decay": 0.01,
+      "dropout": 0.3,
+      "learning_rate": 0.001,
+      "label_smoothing": 0.05,
+      "seed": 42
+    },
+    {
+      "train_policy": "originals",
+      "projection_dim": 128,
+      "weight_decay": 0.001,
+      "dropout": 0.3,
+      "learning_rate": 0.001,
+      "label_smoothing": 0.05,
+      "seed": 42
+    },
+    {
+      "train_policy": "originals",
+      "projection_dim": 128,
+      "weight_decay": 0.01,
+      "dropout": 0.3,
+      "learning_rate": 0.001,
+      "label_smoothing": 0.05,
+      "seed": 42
+    },
+    {
+      "train_policy": "all",
+      "projection_dim": 64,
+      "weight_decay": 0.001,
+      "dropout": 0.3,
+      "learning_rate": 0.001,
+      "label_smoothing": 0.05,
+      "seed": 42
+    },
+    {
+      "train_policy": "all",
+      "projection_dim": 64,
+      "weight_decay": 0.01,
+      "dropout": 0.3,
+      "learning_rate": 0.001,
+      "label_smoothing": 0.05,
+      "seed": 42
+    },
+    {
+      "train_policy": "all",
+      "projection_dim": 128,
+      "weight_decay": 0.001,
+      "dropout": 0.3,
+      "learning_rate": 0.001,
+      "label_smoothing": 0.05,
+      "seed": 42
+    },
+    {
+      "train_policy": "all",
+      "projection_dim": 128,
+      "weight_decay": 0.01,
+      "dropout": 0.3,
+      "learning_rate": 0.001,
+      "label_smoothing": 0.05,
+      "seed": 42
+    }
+  ],
+  "max_epochs": 80,
+  "patience": 12,
+  "batch_size": 256,
+  "device": "cpu",
+  "hybrid_inference_batch_size": 1,
+  "hybrid_checkpoint_sha256": "88243b2737232e07b73cb08f700d346f884dcdb985c95da60e7125fbc1c17133",
+  "embedding_cache": "/home/fw2025/Documents/SER/emotion2vec_artifacts.zip",
+  "audio_root": "/tmp/ser_fusion_audio",
+  "reuse_features": "/home/fw2025/Documents/SER/hybrid_emotion2vec_fusion/artifacts/trial_20261203/hybrid_features",
+  "selection": "Validation accuracy, then Macro-F1, then earlier candidate/epoch.",
+  "context": "Exploratory comparison on previously inspected test. Frozen backbones; scalers and MLP fitted on train only; no train+val refit."
+}

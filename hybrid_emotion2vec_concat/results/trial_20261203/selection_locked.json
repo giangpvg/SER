@@ -1,0 +1,22 @@
+{
+  "candidate": "candidate_03",
+  "config": {
+    "train_policy": "originals",
+    "projection_dim": 128,
+    "weight_decay": 0.001,
+    "dropout": 0.3,
+    "learning_rate": 0.001,
+    "label_smoothing": 0.05,
+    "seed": 42
+  },
+  "best_epoch": 33,
+  "training_samples": 5820,
+  "accuracy": 0.6561743341404358,
+  "precision_macro": 0.666678090080792,
+  "recall_macro": 0.6534775784406551,
+  "macro_f1": 0.6591220226372951,
+  "uar": 0.6534775784406551,
+  "n_samples": 1239,
+  "selected_before_test": true,
+  "val_sample_digest": "4907054b549d91a6cb5150e59851fa7c0b7ab295d9539948bd02263ad2bd9b60"
+}
