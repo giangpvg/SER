@@ -1,0 +1,10 @@
+{
+  "baseline": "soft_fusion_batch1",
+  "baseline_correct": 762,
+  "transformer_correct": 745,
+  "fixed_errors": 79,
+  "new_errors": 96,
+  "net_gain": -17,
+  "n_test": 1236,
+  "baseline_alpha_hybrid": 0.5
+}
