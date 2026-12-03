@@ -10,6 +10,7 @@ __pycache__/
 train/
 test/
 data/features/
+/emotion2vec_artifacts.zip
 
 # Intermediate training checkpoints (keep best_model.pth & scalers for inference/app)
 checkpoints/*.pth
