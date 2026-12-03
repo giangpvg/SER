@@ -1,0 +1,80 @@
+{
+  "recommended_method": "soft_voting",
+  "selected_before_test": true,
+  "methods": {
+    "logistic_tuned": {
+      "candidate": "originals_standard_weight=None_C=1.0",
+      "train_policy": "originals",
+      "n_train": 5820,
+      "seconds": 7.21715415700055,
+      "warnings": "",
+      "accuracy": 0.5552865213882163,
+      "precision_macro": 0.5651746305521967,
+      "recall_macro": 0.5556938607721047,
+      "macro_f1": 0.5581445287705461,
+      "uar": 0.5556938607721047,
+      "n_samples": 1239
+    },
+    "knn_cosine": {
+      "candidate": "originals_k=63_weights=distance",
+      "train_policy": "originals",
+      "n_train": 5820,
+      "seconds": 0.12109311099993647,
+      "warnings": "",
+      "accuracy": 0.552865213882163,
+      "precision_macro": 0.5748285057232394,
+      "recall_macro": 0.5485549416405509,
+      "macro_f1": 0.5525842377509758,
+      "uar": 0.5485549416405509,
+      "n_samples": 1239
+    },
+    "svm_rbf": {
+      "candidate": "originals_C=1.0_gamma=scale",
+      "train_policy": "originals",
+      "n_train": 5820,
+      "seconds": 14.205353195999123,
+      "warnings": "",
+      "accuracy": 0.5326876513317191,
+      "precision_macro": 0.5562620929629177,
+      "recall_macro": 0.5259905517745586,
+      "macro_f1": 0.5303918886055038,
+      "uar": 0.5259905517745586,
+      "n_samples": 1239
+    },
+    "extra_trees": {
+      "candidate": "originals_leaf=1_weight=balanced",
+      "train_policy": "originals",
+      "n_train": 5820,
+      "seconds": 4.0174157959991135,
+      "warnings": "",
+      "accuracy": 0.5520581113801453,
+      "precision_macro": 0.5611677869625189,
+      "recall_macro": 0.5503636093422235,
+      "macro_f1": 0.5545169916058197,
+      "uar": 0.5503636093422235,
+      "n_samples": 1239
+    },
+    "mlp": {
+      "candidate": "originals_hidden=(256, 64)_alpha=1.0",
+      "train_policy": "originals",
+      "n_train": 5820,
+      "seconds": 3.8357052939991263,
+      "warnings": "",
+      "accuracy": 0.5415657788539144,
+      "precision_macro": 0.5495177480356606,
+      "recall_macro": 0.5506157433517558,
+      "macro_f1": 0.5489285987723698,
+      "uar": 0.5506157433517558,
+      "n_samples": 1239
+    },
+    "soft_voting": {
+      "candidate": "logistic_tuned+extra_trees",
+      "accuracy": 0.5754640839386602,
+      "precision_macro": 0.5865116142571707,
+      "recall_macro": 0.5719513367418001,
+      "macro_f1": 0.5762471155847897,
+      "uar": 0.5719513367418001,
+      "n_samples": 1239
+    }
+  }
+}

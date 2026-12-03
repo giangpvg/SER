@@ -2,6 +2,8 @@
 
 Mục tiêu: cải thiện **accuracy** so với Logistic Regression mặc định mà không cần trích xuất lại audio. Các phương pháp dùng cùng encoder đóng băng, embedding 1.024 chiều và split gốc trong cache.
 
+Run local ngày 2026-12-03 đã hoàn tất 87 cấu hình/tổ hợp. Phương pháp được chọn bằng validation là **soft voting Logistic Regression + Extra Trees**: validation accuracy **57,55%**, test accuracy **56,55%**, Macro-F1 **56,63%**, UAR **56,54%**. Accuracy tăng **4,77 điểm phần trăm** so với baseline đã lưu, nhưng chưa vượt Hybrid Full **57,61%**. Xem [báo cáo và kết quả từng cách](results/comparison_20261203/report.md). Môi trường thực nghiệm và baseline có phiên bản scikit-learn khác nhau; báo cáo ghi rõ phiên bản.
+
 | Thư mục | Giả thuyết kiểm tra | Số cấu hình |
 |---|---|---:|
 | `logistic_tuned/` | Chuẩn hóa, trọng số lớp, regularization và augmentation | 32 |

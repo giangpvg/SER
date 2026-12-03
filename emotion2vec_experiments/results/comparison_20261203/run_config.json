@@ -1,0 +1,28 @@
+{
+  "cache_path": "/home/fw2025/Documents/SER/emotion2vec_artifacts.zip",
+  "encoder_config": {
+    "format_version": 1,
+    "model_id": "emotion2vec/emotion2vec_plus_large",
+    "hub": "hf",
+    "sample_rate": 16000,
+    "max_duration": 6.0,
+    "metadata_digest": "512ba3752f2f3f1326295c52170426f5c0afd7189b39fffb28d062f02b89f8e3"
+  },
+  "selection_metric": "validation accuracy, then validation Macro-F1",
+  "methods": [
+    "logistic_tuned",
+    "knn_cosine",
+    "svm_rbf",
+    "extra_trees",
+    "mlp"
+  ],
+  "seed": 42,
+  "threads": 2,
+  "python": "3.14.6",
+  "sklearn": "1.9.0",
+  "numpy": "2.5.1",
+  "source_sha256": "73b696ecd277a290d29bce36299b9bf8ae642278a0c88f8187a186a3448f3468",
+  "started_utc": "2026-12-03T04:52:54.205506+00:00",
+  "train_embedding_sha256": "5e0810d45209075eea870c9c362719a223758ff1f73f775109d0487c0db274b0",
+  "val_embedding_sha256": "590911f054559fd288f5eb3016ec75e7836ce725d8af7f68ae2acca3267e7b5d"
+}
