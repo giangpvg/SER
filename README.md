@@ -12,10 +12,22 @@
   - `normalization.py`: `MelScaler`, `TemporalScaler`, `GlobalScaler` fit trên tập `train`.
 - `src/extract_features.py`: Trích xuất song song ra `.npz` và fit các bộ scaler.
 - `src/dataset.py`: `SpeechEmotionDataset` (có SpecAugment khi train) và `collate_fn` (pad sau chuẩn hóa + tạo `mask`).
-- `src/models/`: `cnn.py`, `bilstm.py`, `attention.py`, `branch1.py`, `mlp.py`, `branch2.py`, `hybrid_model.py`.
-- `train.py`, `evaluate.py`, `predict.py`, `app.py`: Huấn luyện, đánh giá, dự đoán CLI và giao diện Streamlit.
+- `src/extract_ssl_features.py`: Trích xuất biểu diễn đa tầng từ `microsoft/wavlm-base-plus` (`layers [3, 6, 9, 11, 12]`, FP32 -> `float16 .npy`).
+- `src/models/`: `cnn.py`, `bilstm.py`, `attention.py`, `branch1.py`, `mlp.py`, `branch2.py`, `hybrid_model.py`, `ssl_branch.py`, `hybrid_ssl_model.py`.
+- `train.py`, `evaluate.py`, `train_ssl.py`, `evaluate_ssl.py`, `predict.py`, `app.py`.
 
-## Quy trình chạy
+## Quy trình chạy (Nâng cấp mạnh nhất với WavLM + Acoustic BiLSTM-MLP)
+
+```bash
+# 1. Trích xuất đặc trưng WavLM đa tầng (FP32 -> float16)
+python -m src.extract_ssl_features --batch-size 16
+
+# 2. Huấn luyện & đánh giá mô hình nâng cấp (WavLM + Acoustic BiLSTM-MLP)
+python train_ssl.py --variant all --epochs 25 --batch-size 32
+python evaluate_ssl.py
+```
+
+## Quy trình gốc (From-Scratch CNN-BiLSTM-Attention + Acoustic BiLSTM-MLP)
 
 ```bash
 # 1. Tạo metadata sạch (Group Split chống data leakage)

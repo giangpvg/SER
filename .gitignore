@@ -6,14 +6,17 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
-# Raw audio datasets & extracted .npz features (too large for Git)
+# Raw audio datasets & extracted .npz/.npy features (too large for Git)
 train/
 test/
+*.zip
 data/features/
+data/ssl_features/
 
-# Intermediate training checkpoints (keep best_model.pth & scalers for inference/app)
+# Intermediate training checkpoints (keep best_model.pth, best_hybrid_ssl.pth & scalers for inference/app)
 checkpoints/*.pth
 !checkpoints/best_model.pth
+!checkpoints/best_hybrid_ssl.pth
 
 # OS / IDE files
 .DS_Store

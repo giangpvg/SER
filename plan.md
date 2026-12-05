@@ -1,4 +1,3 @@
-
 # **KẾ HOẠCH TRIỂN KHAI MÔ HÌNH NHẬN DIỆN CẢM XÚC TIẾNG NÓI TIẾNG VIỆT**
 
 Dựa trên kiến trúc trong ảnh, mình đề xuất xây dựng mô hình **Hybrid CNN-BiLSTM-Attention kết hợp BiLSTM-MLP** bằng Python và PyTorch.
@@ -203,16 +202,16 @@ data/raw/ (d:\data_audio\)
 
 Thống kê thực tế trên toàn bộ dữ liệu hiện có (`train` + `test`):
 
-| Thuộc tính              | Số lượng   | Ghi chú                                                      |
-| ----------------------- | ---------- | ------------------------------------------------------------ |
-| Tổng file WAV           | 10.800     | 100% 16.000 Hz, 1 kênh (Mono)                                |
-| Thư mục `train/` hiện tại | 8.640    | 6.655 file gốc (`orig`) + 1.985 file tăng cường (`aug_`)     |
-| Thư mục `test/` hiện tại  | 2.160    | 1.640 file gốc (`orig`) + 520 file tăng cường (`aug_`)       |
-| Định dạng mã hóa WAV    | 10.800     | 9.283 PCM 16-bit, 89 PCM 24-bit, **1.428 IEEE Float 32-bit** |
-| Angry / Happy / Sad / Neutral | 2.700 mỗi lớp | Cân bằng tuyệt đối giữa 4 cảm xúc                       |
-| Male / Female           | 5.400 mỗi giới | Cân bằng giới tính                                        |
-| Bắc / Trung / Nam       | 3.600 mỗi miền | Cân bằng vùng miền                                        |
-| Thời lượng (Duration)   | 0,93s – 24,70s | Median: 3,41s · P95: 5,00s · P99: 5,57s (`91` file > 6s, `14` file > 10s) |
+| Thuộc tính                    | Số lượng      | Ghi chú                                                                        |
+| ------------------------------- | ---------------- | ------------------------------------------------------------------------------- |
+| Tổng file WAV                  | 10.800           | 100% 16.000 Hz, 1 kênh (Mono)                                                  |
+| Thư mục `train/` hiện tại | 8.640            | 6.655 file gốc (`orig`) + 1.985 file tăng cường (`aug_`)                |
+| Thư mục `test/` hiện tại  | 2.160            | 1.640 file gốc (`orig`) + 520 file tăng cường (`aug_`)                  |
+| Định dạng mã hóa WAV       | 10.800           | 9.283 PCM 16-bit, 89 PCM 24-bit, **1.428 IEEE Float 32-bit**              |
+| Angry / Happy / Sad / Neutral   | 2.700 mỗi lớp  | Cân bằng tuyệt đối giữa 4 cảm xúc                                       |
+| Male / Female                   | 5.400 mỗi giới | Cân bằng giới tính                                                          |
+| Bắc / Trung / Nam              | 3.600 mỗi miền | Cân bằng vùng miền                                                          |
+| Thời lượng (Duration)        | 0,93s – 24,70s  | Median: 3,41s · P95: 5,00s · P99: 5,57s (`91` file > 6s, `14` file > 10s) |
 
 ### **1.2. Công việc cần code**
 
@@ -238,11 +237,11 @@ LABEL_MAP = {
 
 File `metadata.csv` có cấu trúc như sau:
 
-| filename                                         | gender | region     | emotion | label | augmented | source_id                       | split |
-| ------------------------------------------------ | ------ | ---------- | ------- | ----- | --------- | ------------------------------- | ----- |
-| Female_mien_bac_Happy_orig_0001.wav              | Female | mien_bac   | Happy   | 1     | False     | Female_mien_bac_Happy_0001      | train |
-| Male_mien_trung_Angry_orig_0031.wav              | Male   | mien_trung | Angry   | 0     | False     | Male_mien_trung_Angry_0031      | val   |
-| aug_Female_mien_bac_Angry_speed_09_0136_0136.wav | Female | mien_bac   | Angry   | 0     | True      | Female_mien_bac_Angry_0136      | train |
+| filename                                         | gender | region     | emotion | label | augmented | source_id                  | split |
+| ------------------------------------------------ | ------ | ---------- | ------- | ----- | --------- | -------------------------- | ----- |
+| Female_mien_bac_Happy_orig_0001.wav              | Female | mien_bac   | Happy   | 1     | False     | Female_mien_bac_Happy_0001 | train |
+| Male_mien_trung_Angry_orig_0031.wav              | Male   | mien_trung | Angry   | 0     | False     | Male_mien_trung_Angry_0031 | val   |
+| aug_Female_mien_bac_Angry_speed_09_0136_0136.wav | Female | mien_bac   | Angry   | 0     | True      | Female_mien_bac_Angry_0136 | train |
 
 Bổ sung đầy đủ các cột `filepath`, `aug_type`, `duration`, `sample_rate`, `channels`, `subtype` và `speaker_id` (nếu xác định được).
 
@@ -272,6 +271,7 @@ def plot_distribution(metadata):
 Qua kiểm tra thực tế trên `d:\data_audio\train` và `d:\data_audio\test`, hiện đang có **568 khóa nguồn (`source_id`) bị trùng chéo giữa hai thư mục** (gồm **299 file `aug_`** trong `test` có bản gốc `orig` nằm ở `train`, và **269 file `aug_`** trong `train` có bản gốc `orig` nằm ở `test`). Nếu dùng nguyên 2 thư mục này để train/test, mô hình sẽ bị rò rỉ dữ liệu và cho kết quả ảo.
 
 **Giải pháp bắt buộc:**
+
 1. Gom toàn bộ 10.800 file vào `metadata.csv` và nhóm theo `source_id` (`(gender, region, emotion, id)`).
 2. Dùng `StratifiedGroupKFold` / group split (tỷ lệ đề xuất `70% – 15% – 15%` theo nhóm nguồn, cân bằng theo `emotion × region × gender`) để **tuyệt đối không cho phép `orig` và các bản `aug_` của cùng một câu nằm ở hai tập khác nhau**.
 3. Tập `val` và kết quả đánh giá chính trên `test` **chỉ sử dụng các file gốc (`augmented == False`)**; các file `aug_` thuộc nhóm `test` được tách riêng thành `test_aug` để đánh giá độ bền vững ở Mục XI.5.
@@ -288,27 +288,27 @@ Minh họa dạng sóng trước và sau tiền xử lý, không phải tín hi�
 
 ### **2.2. Các bước xử lý**
 
-| Bước               | Phương pháp                           | Mục đích                                                |
-| -------------------- | ------------------------------------- | ------------------------------------------------------- |
-| Đọc âm thanh         | `soundfile.read` (hỗ trợ IEEE Float)  | Chuyển WAV (PCM 16/24-bit & Float 32-bit) thành float32 |
-| Chuyển Mono          | Trung bình các kênh nếu cần           | Đồng nhất 1 kênh                                        |
-| Resampling           | 16.000 Hz (`librosa.resample` nếu cần)| Đồng nhất tần số lấy mẫu                                |
-| Kiểm tra biên độ     | NaN, Inf, clipping, tín hiệu im lặng  | Phát hiện dữ liệu bất thường                            |
-| Loại DC Offset       | Trừ giá trị trung bình                | Loại thành phần một chiều                               |
-| Giới hạn thời lượng  | Cắt/lấy cửa sổ tối đa (`MAX_DURATION`) | Tránh file ngoại lệ 24,7s làm phình padding cả batch   |
-| Lọc nhiễu            | Chỉ áp dụng khi thực sự cần thiết     | Hạn chế ảnh hưởng tạp âm                                |
-| Padding              | Thực hiện khi tạo batch (sau chuẩn hóa)| Đồng nhất kích thước đầu vào                            |
+| Bước                   | Phương pháp                                 | Mục đích                                                |
+| ------------------------ | ---------------------------------------------- | ---------------------------------------------------------- |
+| Đọc âm thanh          | `soundfile.read` (hỗ trợ IEEE Float)       | Chuyển WAV (PCM 16/24-bit & Float 32-bit) thành float32  |
+| Chuyển Mono             | Trung bình các kênh nếu cần               | Đồng nhất 1 kênh                                       |
+| Resampling               | 16.000 Hz (`librosa.resample` nếu cần)     | Đồng nhất tần số lấy mẫu                            |
+| Kiểm tra biên độ     | NaN, Inf, clipping, tín hiệu im lặng        | Phát hiện dữ liệu bất thường                        |
+| Loại DC Offset          | Trừ giá trị trung bình                     | Loại thành phần một chiều                             |
+| Giới hạn thời lượng | Cắt/lấy cửa sổ tối đa (`MAX_DURATION`) | Tránh file ngoại lệ 24,7s làm phình padding cả batch |
+| Lọc nhiễu              | Chỉ áp dụng khi thực sự cần thiết       | Hạn chế ảnh hưởng tạp âm                            |
+| Padding                  | Thực hiện khi tạo batch (sau chuẩn hóa)   | Đồng nhất kích thước đầu vào                      |
 
 ### **2.3. Thông số đề xuất**
 
-| Tham số        | Giá trị                     |
-| -------------- | --------------------------- |
-| Sample Rate    | 16.000 Hz                   |
-| Frame Length   | 25 ms = 400 mẫu             |
-| Hop Length     | 10 ms = 160 mẫu             |
-| FFT Size       | 512                         |
-| Audio Channels | 1                           |
-| Data Type      | float32                     |
+| Tham số       | Giá trị                                 |
+| -------------- | ----------------------------------------- |
+| Sample Rate    | 16.000 Hz                                 |
+| Frame Length   | 25 ms = 400 mẫu                          |
+| Hop Length     | 10 ms = 160 mẫu                          |
+| FFT Size       | 512                                       |
+| Audio Channels | 1                                         |
+| Data Type      | float32                                   |
 | Max Duration   | 6,0 giây (`96.000` mẫu, `T ≤ 601`) |
 
 Vì 99% file trong bộ dữ liệu có thời lượng `≤ 5,57` giây (`91` file `> 6s`, `34` file `> 8s`, `14` file `> 10s`, tối đa `24,704s`), đặt ngưỡng `MAX_DURATION = 6.0` giây (hoặc `8.0` giây sau khi khảo sát các file dài) để tránh một file quá dài kéo cả batch phải pad tới `~2.471` khung: khi train có thể lấy random crop `6,0s` (ưu tiên đoạn có năng lượng tiếng nói), khi val/test dùng center crop hoặc trượt cửa sổ gộp xác suất.
@@ -459,6 +459,7 @@ Giảm kích thước trục tần số nhưng giữ nguyên trục thời gian 
 Các lớp Conv2D sử dụng stride 1 và padding 1. Có thể bổ sung `BatchNorm2d` sau mỗi `Conv2d` (trước `ReLU`) để ổn định hội tụ.
 
 **Điểm quan trọng:**
+
 1. Chọn MaxPooling `(2,1)` để giảm chiều tần số, không làm giảm số bước thời gian. Nhờ đó, BiLSTM phía sau vẫn nhận được thông tin diễn biến của tiếng nói theo thời gian.
 2. Vì `Conv2d` với `kernel=3×3, padding=1` sẽ trượt qua ranh giới giữa khung thật cuối cùng và vùng padding, cần **nhân lại `mask`** sau khi Reshape/Projection (`cnn_output = cnn_output * mask.unsqueeze(-1)`) trước khi đưa sang BiLSTM.
 
@@ -814,6 +815,7 @@ hnr_valid = 1.0 if len(valid_hnr) > 0 else 0.0
 ```
 
 **Lưu ý quan trọng:**
+
 - Trong Praat, các khung im lặng hoặc vô thanh của `Harmonicity` được gán giá trị **`-200 dB`** (hoặc `NaN`). Bắt buộc phải lọc điều kiện `hnr_values > -200.0` trước khi tính trung bình, nếu không `HNR mean` sẽ bị kéo tụt sai hoàn toàn.
 - Khi kiểm tra `jitter` hoặc `shimmer`, nếu trả về `NaN` (do câu quá ngắn hoặc không tìm thấy chu kỳ tuần hoàn ổn định), cần đặt giá trị `0.0` và gán cờ `jitter_valid = 0` / `shimmer_valid = 0`.
 - Trên các file tăng cường có nhiễu nền (`noise_15db`, `pit1_noise15`), cần kiểm tra tỷ lệ `*_valid` và phân bố nhiễu của Jitter/Shimmer/HNR/Pause Ratio trong notebook `04_acoustic_features.ipynb`.
@@ -1121,7 +1123,7 @@ fusion.shape = (B, 288)
 | ReLU                     | 64         | 64          |
 | Dropout                  | 64         | 64          |
 | Fully Connected 3        | 64         | 4           |
-| Softmax (khi dự đoán)    | 4          | 4           |
+| Softmax (khi dự đoán) | 4          | 4           |
 
 ### **12.2. Code**
 

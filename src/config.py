@@ -9,7 +9,12 @@ RAW_TEST_DIR = PROJECT_ROOT / "test"
 
 DATA_DIR = PROJECT_ROOT / "data"
 FEATURES_DIR = DATA_DIR / "features"
+SSL_FEATURES_DIR = DATA_DIR / "ssl_features"
 METADATA_PATH = DATA_DIR / "metadata.csv"
+
+SSL_MODEL_NAME = "microsoft/wavlm-base-plus"
+SSL_LAYERS = [3, 6, 9, 11, 12]
+SSL_HIDDEN_DIM = 768
 
 CHECKPOINTS_DIR = PROJECT_ROOT / "checkpoints"
 RESULTS_DIR = PROJECT_ROOT / "results"

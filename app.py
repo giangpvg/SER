@@ -16,16 +16,17 @@ st.set_page_config(page_title="Nhận diện cảm xúc giọng nói tiếng Vi�
 
 @st.cache_resource
 def get_cached_model():
-    return load_model(CHECKPOINTS_DIR / "best_model.pth")
+    return load_model()
 
 
 def main():
     st.title("Nhận diện cảm xúc giọng nói tiếng Việt")
-    st.caption("Hybrid CNN-BiLSTM-Attention + Acoustic BiLSTM-MLP (Angry · Happy · Sad · Neutral)")
+    st.caption("Hybrid WavLM-base-plus + Acoustic BiLSTM-MLP (Angry · Happy · Sad · Neutral)")
 
-    ckpt_path = CHECKPOINTS_DIR / "best_model.pth"
-    if not ckpt_path.exists():
-        st.error(f"Chưa tìm thấy checkpoint mô hình tại `{ckpt_path}`. Hãy chạy `python train.py` trước.")
+    ssl_ckpt = CHECKPOINTS_DIR / "best_hybrid_ssl.pth"
+    legacy_ckpt = CHECKPOINTS_DIR / "best_model.pth"
+    if not ssl_ckpt.exists() and not legacy_ckpt.exists():
+        st.error(f"Chưa tìm thấy checkpoint mô hình trong `{CHECKPOINTS_DIR}`. Hãy chạy `python train_ssl.py` hoặc `python train.py` trước.")
         return
 
     model_bundle = get_cached_model()
