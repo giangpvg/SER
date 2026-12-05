@@ -1,0 +1,13 @@
+{
+  "candidate": "originals_k=63_weights=distance",
+  "train_policy": "originals",
+  "n_train": 5820,
+  "seconds": 0.12109311099993647,
+  "warnings": "",
+  "accuracy": 0.552865213882163,
+  "precision_macro": 0.5748285057232394,
+  "recall_macro": 0.5485549416405509,
+  "macro_f1": 0.5525842377509758,
+  "uar": 0.5485549416405509,
+  "n_samples": 1239
+}

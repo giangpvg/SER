@@ -1,0 +1,47 @@
+{
+  "train": {
+    "vectors_sha256": "4f350ce6f1ea2eeeada3bf0e99a3dc4eba557333f26be19e7cf6e48ffdac2092",
+    "manifest": {
+      "metadata_digest": "5f279ea2a40d082dcbe040d4515037be227b0aa2ec8c1a9d8e22b84dbc4e6b78",
+      "hybrid_dim": 288,
+      "emotion_dim": 1024,
+      "hybrid_checkpoint_sha256": "88243b2737232e07b73cb08f700d346f884dcdb985c95da60e7125fbc1c17133",
+      "scaler_sha256": {
+        "mel_scaler.pkl": "6c763844ffbf165d1134069634bb777e61ece3105ad1104682a24d294895a221",
+        "temporal_scaler.pkl": "43b469af0f491c474cc4677304d8c169baa2ff9b4e9177abbc6c978ce3c320a6",
+        "global_scaler.pkl": "87f3d8d7b85004d077bcf26b3535fea1b92ba3d92c495dda5fcb0fee091660f0"
+      },
+      "hybrid_inference_batch_size": 1
+    }
+  },
+  "val": {
+    "vectors_sha256": "10ee1fd9024c77f143f7b63029758a3f76ab1a0118cba1155e7a3fa3f99c9749",
+    "manifest": {
+      "metadata_digest": "4907054b549d91a6cb5150e59851fa7c0b7ab295d9539948bd02263ad2bd9b60",
+      "hybrid_dim": 288,
+      "emotion_dim": 1024,
+      "hybrid_checkpoint_sha256": "88243b2737232e07b73cb08f700d346f884dcdb985c95da60e7125fbc1c17133",
+      "scaler_sha256": {
+        "mel_scaler.pkl": "6c763844ffbf165d1134069634bb777e61ece3105ad1104682a24d294895a221",
+        "temporal_scaler.pkl": "43b469af0f491c474cc4677304d8c169baa2ff9b4e9177abbc6c978ce3c320a6",
+        "global_scaler.pkl": "87f3d8d7b85004d077bcf26b3535fea1b92ba3d92c495dda5fcb0fee091660f0"
+      },
+      "hybrid_inference_batch_size": 1
+    }
+  },
+  "test": {
+    "vectors_sha256": "fbc70f3c93b5c82b92713c8e06715969eaaa07b2cffac3afc46169c483933ba0",
+    "manifest": {
+      "metadata_digest": "bc6eb831e076f4622436df284e18cdf03971d1198d5fec792b04256059ed2867",
+      "hybrid_dim": 288,
+      "emotion_dim": 1024,
+      "hybrid_checkpoint_sha256": "88243b2737232e07b73cb08f700d346f884dcdb985c95da60e7125fbc1c17133",
+      "scaler_sha256": {
+        "mel_scaler.pkl": "6c763844ffbf165d1134069634bb777e61ece3105ad1104682a24d294895a221",
+        "temporal_scaler.pkl": "43b469af0f491c474cc4677304d8c169baa2ff9b4e9177abbc6c978ce3c320a6",
+        "global_scaler.pkl": "87f3d8d7b85004d077bcf26b3535fea1b92ba3d92c495dda5fcb0fee091660f0"
+      },
+      "hybrid_inference_batch_size": 1
+    }
+  }
+}

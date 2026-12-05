@@ -1,0 +1,8 @@
+{
+  "hybrid_correct": 712,
+  "fusion_correct": 761,
+  "fixed_errors": 104,
+  "new_errors": 55,
+  "net_gain": 49,
+  "n_test": 1236
+}

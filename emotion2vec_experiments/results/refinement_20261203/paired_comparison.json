@@ -1,0 +1,10 @@
+{
+  "n_test": 1236,
+  "previous_correct": 699,
+  "refinement_correct": 702,
+  "previous_errors_fixed": 45,
+  "new_errors_introduced": 42,
+  "net_additional_correct": 3,
+  "accuracy_difference_percentage_points": 0.24271844660194175,
+  "interpretation": "Small exploratory change on previously inspected test; not independent confirmation."
+}

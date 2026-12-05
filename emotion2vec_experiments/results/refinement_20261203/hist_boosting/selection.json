@@ -1,0 +1,13 @@
+{
+  "candidate": "originals_features=128_leaves=31",
+  "train_policy": "originals",
+  "n_train": 5820,
+  "seconds": 3.786581725002179,
+  "warnings": "",
+  "accuracy": 0.5472154963680388,
+  "precision_macro": 0.557898026239322,
+  "recall_macro": 0.5456518361453828,
+  "macro_f1": 0.5489308319362184,
+  "uar": 0.5456518361453828,
+  "n_samples": 1239
+}

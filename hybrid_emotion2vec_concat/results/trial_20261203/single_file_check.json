@@ -1,0 +1,9 @@
+{
+  "actual_hybrid_waveform_and_exported_head": true,
+  "emotion2vec_encoder": "mock returning matching real cached utterance embedding; encoder not rerun locally",
+  "sample_id": "Female_mien_bac_Angry_0008__orig",
+  "predicted_emotion": "Angry",
+  "cached_vs_waveform_probabilities_max_abs_error": 1.7881393432617188e-07,
+  "test_mlp_single_vs_batch_changed_labels": 0,
+  "test_mlp_single_vs_batch_max_abs_error": 3.8743019104003906e-07
+}

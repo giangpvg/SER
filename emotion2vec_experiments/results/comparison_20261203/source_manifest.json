@@ -1,0 +1,23 @@
+{
+  "source_sha256": "73b696ecd277a290d29bce36299b9bf8ae642278a0c88f8187a186a3448f3468",
+  "files": {
+    "__init__.py": "d0d1b89495673f2ba94f37fb6d95d7ba0eb5afd750a0cab2d2af2b2fe6e01feb",
+    "common.py": "c905666f61c2094e4123a06e8cdae484faa0ab6899d81dbcfcf7ac8bcf759b19",
+    "extra_trees/__init__.py": "79b96a7cbdc71a4f86c24d9a75d16adbf9b5c5bfbff6a771a0b66e69cb0de2c8",
+    "extra_trees/model.py": "9be4dd11bf37ea1b6c8b2dbae1d9c28ca9a354490e0686b0758af09880823b61",
+    "knn_cosine/__init__.py": "e4ef3bd1953a9ec195c08e034d05fe7ade6bef29e663b166e0fb5029163f6cff",
+    "knn_cosine/model.py": "7de74ee4b0fd1fcfa6e0d2171e5114b557c22d913119467bbdeca6c7d93bc5b6",
+    "logistic_tuned/__init__.py": "54a13c56c7bfa7fd799ad7c41669ed4872b0d50b6dd6995dd63e97bc3cf68c7a",
+    "logistic_tuned/model.py": "1e93ab5acd67f4eb016636b58c0f94a31ad7d399c789da5a0ae06068fc80c500",
+    "mlp/__init__.py": "8ad30e67ac5935601b14ac2931012fce5f609815ce49475c552c8c165484abaf",
+    "mlp/model.py": "a2b8f891acaaa72a7bcff3e7d974a56bcfeade240b1ef0f97a650759c005d1ed",
+    "predict.py": "72ed1371e10ed18b24a64a2e271a1103e1b22d8c4c7be8de0b87e082b1c70341",
+    "run.py": "e1efdb5b4f756696072583df43ffdedf2b23c38e44472fc3a2145fe450b33932",
+    "soft_voting/__init__.py": "ce5790d2c070d98e10fec199d21781d0ac97b0fc09f2b0b17349d07844b7a2fc",
+    "soft_voting/model.py": "ea0c688de3ee8232ee5eb44e65d1416921d3221980d921a24e5ac3d6e47a237c",
+    "svm_rbf/__init__.py": "964e38957d3ec45056e8646dcb2836532ec37c1134fbb8a55a7742a2a9755e50",
+    "svm_rbf/model.py": "b938a8943c0c9378b21ec2424b07e9daa950da46fedb20624a3dbeeb288eef23",
+    "tests/test_experiments.py": "644ce6f9d112aa9264b5e5e6aadc2f6875c9830fab5e3cdf265d603aac03fc27"
+  },
+  "note": "summarize.py was added after training started and is not part of model training."
+}

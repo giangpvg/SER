@@ -1,0 +1,10 @@
+{
+  "candidate": "logistic_tuned+knn_cosine+extra_trees+mlp+lda_shrinkage+hist_boosting",
+  "weights": null,
+  "accuracy": 0.5786924939467313,
+  "precision_macro": 0.5938751761738744,
+  "recall_macro": 0.5779670708143123,
+  "macro_f1": 0.5816370507323241,
+  "uar": 0.5779670708143123,
+  "n_samples": 1239
+}

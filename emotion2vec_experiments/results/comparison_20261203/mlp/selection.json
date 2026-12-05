@@ -1,0 +1,13 @@
+{
+  "candidate": "originals_hidden=(256, 64)_alpha=1.0",
+  "train_policy": "originals",
+  "n_train": 5820,
+  "seconds": 3.8357052939991263,
+  "warnings": "",
+  "accuracy": 0.5415657788539144,
+  "precision_macro": 0.5495177480356606,
+  "recall_macro": 0.5506157433517558,
+  "macro_f1": 0.5489285987723698,
+  "uar": 0.5506157433517558,
+  "n_samples": 1239
+}

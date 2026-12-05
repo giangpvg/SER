@@ -1,0 +1,9 @@
+{
+  "candidate": "logistic_tuned+extra_trees",
+  "accuracy": 0.5754640839386602,
+  "precision_macro": 0.5865116142571707,
+  "recall_macro": 0.5719513367418001,
+  "macro_f1": 0.5762471155847897,
+  "uar": 0.5719513367418001,
+  "n_samples": 1239
+}

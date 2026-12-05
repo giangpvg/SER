@@ -1,0 +1,10 @@
+{
+  "source_files_unchanged_since_launch": true,
+  "source_file_count": 77,
+  "eight_predeclared_validation_candidates": true,
+  "selected_candidate_matches_validation_ranking": true,
+  "scalers_match_selected_training_rows": true,
+  "feature_prediction_row_alignment": true,
+  "exported_model_reproduces_saved_predictions": true,
+  "regression_tests_passed": 27
+}
