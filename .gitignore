@@ -1,5 +1,6 @@
 # Virtual environments & Python caches
 .venv/
+.venv_e2v/
 venv/
 __pycache__/
 *.py[cod]
@@ -12,14 +13,21 @@ test/
 *.zip
 data/features/
 data/ssl_features/
+data/e2v_features/
+data/w2v2_vi_features/
+pretrained/
 /emotion2vec_artifacts.zip
 emotion2vec_baseline/cache/
 data/emotion2vec_cache/
 
-# Intermediate training checkpoints (keep best_model.pth, best_hybrid_ssl.pth & scalers for inference/app)
+# Intermediate training checkpoints (keep main inference & unified ensemble weights)
 checkpoints/*.pth
 !checkpoints/best_model.pth
 !checkpoints/best_hybrid_ssl.pth
+!checkpoints/best_e2v_acoustic.pth
+!checkpoints/best_w2v2_vi_acoustic.pth
+!checkpoints/best_wavlm_reg_acoustic.pth
+!checkpoints/meta_fusion_folds.pth
 
 # OS / IDE files
 .DS_Store

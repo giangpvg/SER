@@ -1,0 +1,10 @@
+{
+  "blend_weights": {
+    "e2v_acoustic": 0.2576684112193411,
+    "w2v2_vi_acoustic": 0.15923031475802343,
+    "wavlm_reg_acoustic": 0.030300855118613166,
+    "hybrid_ssl": 0.18028453041555886,
+    "hybrid_full": 0.01583159878673117,
+    "meta_transformer_fusion": 0.35668428970173244
+  }
+}

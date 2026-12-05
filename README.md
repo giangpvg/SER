@@ -13,10 +13,28 @@
 - `src/extract_features.py`: Trích xuất song song ra `.npz` và fit các bộ scaler.
 - `src/dataset.py`: `SpeechEmotionDataset` (có SpecAugment khi train) và `collate_fn` (pad sau chuẩn hóa + tạo `mask`).
 - `src/extract_ssl_features.py`: Trích xuất biểu diễn đa tầng từ `microsoft/wavlm-base-plus` (`layers [3, 6, 9, 11, 12]`, FP32 -> `float16 .npy`).
-- `src/models/`: `cnn.py`, `bilstm.py`, `attention.py`, `branch1.py`, `mlp.py`, `branch2.py`, `hybrid_model.py`, `ssl_branch.py`, `hybrid_ssl_model.py`.
-- `train.py`, `evaluate.py`, `train_ssl.py`, `evaluate_ssl.py`, `predict.py`, `app.py`.
+- `src/extract_emotion2vec_frames.py`: Trích xuất chuỗi khung thời gian `emotion2vec_plus_large` `(T_e2v, 1024)`.
+- `src/extract_w2v2_vi_features.py`: Trích xuất 3 tầng từ `nguyenvulebinh/wav2vec2-base-vi-vlsp2020` (`layers [5, 9, 12]`).
+- `src/models/`: `cnn.py`, `bilstm.py`, `attention.py`, `branch1.py`, `mlp.py`, `branch2.py`, `hybrid_model.py`, `ssl_branch.py`, `hybrid_ssl_model.py`, `unified_ser.py`.
+- `train.py`, `evaluate.py`, `train_ssl.py`, `evaluate_ssl.py`, `train_unified.py`, `evaluate_unified.py`, `predict.py`, `app.py`.
 
-## Quy trình chạy (Nâng cấp mạnh nhất với WavLM + Acoustic BiLSTM-MLP)
+## Quy trình chạy (Bản hợp nhất mạnh nhất: 70.23% Accuracy / 71.18% Macro-F1)
+
+```bash
+# 1. Trích xuất WavLM, Emotion2Vec-frame, W2V2-vi
+python -m src.extract_ssl_features --batch-size 16
+.venv_e2v\Scripts\python.exe -m src.extract_emotion2vec_frames --device cuda:0
+python -m src.extract_w2v2_vi_features --batch-size 16
+
+# 2. Huấn luyện các nhánh hợp nhất (Manifold Mixup + Multi-Sample Dropout) & Meta-Fusion/Ensemble
+python train_unified.py --epochs 22 --batch-size 32
+python evaluate_unified.py
+
+# 3. Dự đoán bằng bản Unified Ensemble
+python predict.py train/Female/mien_bac/Angry/Female_mien_bac_Angry_orig_0001.wav --mode unified
+```
+
+## Quy trình WavLM Hybrid đơn lẻ (65.70% Accuracy / 66.75% Macro-F1)
 
 ```bash
 # 1. Trích xuất đặc trưng WavLM đa tầng (FP32 -> float16)

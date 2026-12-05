@@ -15,21 +15,35 @@ st.set_page_config(page_title="Nhận diện cảm xúc giọng nói tiếng Vi�
 
 
 @st.cache_resource
-def get_cached_model():
-    return load_model()
+def get_cached_model(mode: str):
+    return load_model(mode=mode)
 
 
 def main():
     st.title("Nhận diện cảm xúc giọng nói tiếng Việt")
-    st.caption("Hybrid WavLM-base-plus + Acoustic BiLSTM-MLP (Angry · Happy · Sad · Neutral)")
+    st.caption("Unified Multi-Backbone SER: WavLM + Wav2Vec2-vi + Emotion2Vec + Acoustic BiLSTM-MLP")
 
-    ssl_ckpt = CHECKPOINTS_DIR / "best_hybrid_ssl.pth"
-    legacy_ckpt = CHECKPOINTS_DIR / "best_model.pth"
-    if not ssl_ckpt.exists() and not legacy_ckpt.exists():
-        st.error(f"Chưa tìm thấy checkpoint mô hình trong `{CHECKPOINTS_DIR}`. Hãy chạy `python train_ssl.py` hoặc `python train.py` trước.")
+    modes = []
+    if (CHECKPOINTS_DIR / "meta_fusion_folds.pth").exists() and (CHECKPOINTS_DIR / "ensemble_config.json").exists():
+        modes.append(("unified", "Unified Ensemble (WavLM + W2V2-vi + Emotion2Vec + Acoustic · 71.18% F1)"))
+    if (CHECKPOINTS_DIR / "best_hybrid_ssl.pth").exists():
+        modes.append(("ssl", "WavLM Hybrid (WavLM-base-plus + Acoustic · 66.75% F1)"))
+    if (CHECKPOINTS_DIR / "best_model.pth").exists():
+        modes.append(("legacy", "CNN-BiLSTM-Attention + Acoustic (Legacy · 58.10% F1)"))
+
+    if not modes:
+        st.error(f"Chưa tìm thấy checkpoint mô hình trong `{CHECKPOINTS_DIR}`.")
         return
 
-    model_bundle = get_cached_model()
+    mode_labels = {k: v for k, v in modes}
+    default_idx = 1 if len(modes) > 1 and modes[0][0] == "unified" else 0
+    selected_mode = st.sidebar.selectbox(
+        "Chọn mô hình dự đoán",
+        options=[k for k, _ in modes],
+        index=default_idx,
+        format_func=lambda k: mode_labels[k],
+    )
+    model_bundle = get_cached_model(selected_mode)
 
     uploaded = st.file_uploader("Tải lên file âm thanh (.wav)", type=["wav"])
     if uploaded is None:
